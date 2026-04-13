@@ -1,0 +1,332 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}Dashboard — Kiraya{% endblock %}
+
+{% block extra_css %}
+<style>
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.6rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+  }
+  .stat-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .stat-val {
+    font-family: var(--ff-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .stat-lbl {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .dash-panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem;
+    box-shadow: var(--shadow);
+  }
+  .dash-panel-title {
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .listing-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .listing-row:last-child { border-bottom: none; }
+  .listing-thumb {
+    width: 52px; height: 52px;
+    border-radius: 8px;
+    background: var(--parchment);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+  }
+  .listing-thumb img { width:100%; height:100%; object-fit:cover; }
+  .thread-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .thread-row:last-child { border-bottom: none; }
+  .thread-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--clay);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .thread-preview {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .thread-time {
+    font-size: 0.72rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .thread-unread {
+    background: var(--terracotta);
+    color: var(--white);
+    border-radius: 999px;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-content">
+<div class="container">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-start mb-4 pt-1 flex-wrap gap-3">
+    <div>
+      <div class="section-label mb-1">My Account</div>
+      <h1 class="section-title mb-0">
+        Welcome back, {{ user.first_name|default:user.username }} 👋
+      </h1>
+    </div>
+    <a href="{% url 'item_create' %}" class="btn-primary-kiraya btn">
+      <i class="bi bi-plus-lg me-2"></i>New Listing
+    </a>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="row g-3 mb-4" id="statsRow">
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FEF0E8;">📦</div>
+        <div>
+          <div class="stat-val">{{ stats.total_listings }}</div>
+          <div class="stat-lbl">Total Listings</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#EBF5EC;">✅</div>
+        <div>
+          <div class="stat-val">{{ stats.active_listings }}</div>
+          <div class="stat-lbl">Active</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--sky);">💰</div>
+        <div>
+          <div class="stat-val">{{ stats.sold_items }}</div>
+          <div class="stat-lbl">Sold/Rented</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FEF0E8;">❤️</div>
+        <div>
+          <div class="stat-val">{{ stats.wishlist_count }}</div>
+          <div class="stat-lbl">Wishlist</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--parchment);">👁️</div>
+        <div>
+          <div class="stat-val">{{ stats.total_views }}</div>
+          <div class="stat-lbl">Total Views</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--sky);">💬</div>
+        <div>
+          <div class="stat-val">{{ stats.unread_messages }}</div>
+          <div class="stat-lbl">Unread Msgs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- My Listings -->
+    <div class="col-lg-5">
+      <div class="dash-panel">
+        <div class="dash-panel-title">
+          My Listings
+          <a href="{% url 'item_list' %}?seller={{ user.username }}" style="font-size:0.8rem; color:var(--clay-dark); text-decoration:none; font-weight:600;">
+            View all →
+          </a>
+        </div>
+        {% for item in user_items %}
+        <div class="listing-row">
+          <div class="listing-thumb">
+            {% if item.display_image %}<img src="{{ item.display_image.url }}" alt="">
+            {% else %}{{ item.category.icon|default:"📦" }}{% endif %}
+          </div>
+          <div class="flex-grow-1 overflow-hidden">
+            <a href="{% url 'item_detail' item.pk %}" style="color:var(--ink); text-decoration:none; font-weight:600; font-size:0.875rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              {{ item.title }}
+            </a>
+            <div style="font-size:0.78rem; color:var(--muted);">
+              {% if item.listing_type == 'free' %}Free{% else %}₹{{ item.price }}{% endif %}
+              · <span class="badge-type badge-{{ item.status }}" style="padding:0.1rem 0.5rem;">{{ item.get_status_display }}</span>
+            </div>
+          </div>
+          <div class="d-flex gap-1">
+            <a href="{% url 'item_edit' item.pk %}" class="btn btn-sm btn-soft px-2">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-4" style="color:var(--muted);">
+          <div style="font-size:2rem;">📭</div>
+          <div style="font-size:0.875rem;">No listings yet.</div>
+          <a href="{% url 'item_create' %}" class="btn-primary-kiraya btn btn-sm mt-2">Post First Listing</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Wishlist -->
+    <div class="col-lg-4">
+      <div class="dash-panel">
+        <div class="dash-panel-title">
+          My Wishlist
+          <span style="font-size:0.8rem;">{{ stats.wishlist_count }} item{{ stats.wishlist_count|pluralize }}</span>
+        </div>
+        {% for w in wishlist %}
+        <div class="listing-row">
+          <div class="listing-thumb">
+            {% if w.item.display_image %}<img src="{{ w.item.display_image.url }}" alt="">
+            {% else %}{{ w.item.category.icon|default:"📦" }}{% endif %}
+          </div>
+          <div class="flex-grow-1 overflow-hidden">
+            <a href="{% url 'item_detail' w.item.pk %}"
+               style="color:var(--ink); text-decoration:none; font-weight:600; font-size:0.875rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              {{ w.item.title }}
+            </a>
+            <div style="font-size:0.78rem; color:var(--muted);">
+              {% if w.item.listing_type == 'free' %}Free{% else %}₹{{ w.item.price }}{% endif %}
+              · <span class="badge-type badge-{{ w.item.listing_type }}" style="padding:0.1rem 0.5rem;">{{ w.item.get_listing_type_display }}</span>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-4" style="color:var(--muted);">
+          <div style="font-size:2rem;">🤍</div>
+          <div style="font-size:0.875rem;">Your wishlist is empty.</div>
+          <a href="{% url 'item_list' %}" class="btn-soft btn btn-sm mt-2">Browse Listings</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="col-lg-3">
+      <div class="dash-panel">
+        <div class="dash-panel-title">
+          Conversations
+          {% if stats.unread_messages %}
+          <span class="thread-unread">
+            {{ stats.unread_messages }} new
+          </span>
+          {% endif %}
+        </div>
+        {% for thread in conversation_threads %}
+        <div class="thread-row">
+          <div class="thread-avatar">{{ thread.counterpart.first_name|default:thread.counterpart.username|first|upper }}</div>
+          <div class="flex-grow-1 overflow-hidden">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <a href="{% url 'conversation_detail' thread.item.pk thread.counterpart.username %}" style="color:var(--ink); text-decoration:none; font-weight:600; font-size:0.875rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {{ thread.counterpart.get_full_name|default:thread.counterpart.username }}
+              </a>
+              <span class="thread-time">{{ thread.last_message.created_at|timesince }} ago</span>
+            </div>
+            <div class="thread-preview">{{ thread.item.title|truncatechars:28 }}</div>
+            <div class="thread-preview">{{ thread.last_message.content|truncatechars:62 }}</div>
+          </div>
+          <div class="d-flex flex-column align-items-end gap-2">
+            {% if thread.unread_count %}
+            <span class="thread-unread">{{ thread.unread_count }}</span>
+            {% endif %}
+            <a href="{% url 'conversation_detail' thread.item.pk thread.counterpart.username %}" class="btn btn-sm btn-soft">Open</a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-3" style="color:var(--muted);">
+          <div style="font-size:1.8rem;">💬</div>
+          <div style="font-size:0.85rem;">No messages yet.</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div><!-- /row -->
+
+  <!-- Quick links -->
+  <div class="mt-4 d-flex gap-2 flex-wrap">
+    <a href="{% url 'profile' %}" class="btn-soft btn btn-sm">
+      <i class="bi bi-person me-1"></i>Edit Profile
+    </a>
+    <a href="{% url 'item_list' %}" class="btn-soft btn btn-sm">
+      <i class="bi bi-grid me-1"></i>Browse Marketplace
+    </a>
+    <a href="/api/items/" class="btn-soft btn btn-sm" target="_blank">
+      <i class="bi bi-code-slash me-1"></i>REST API
+    </a>
+  </div>
+
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Refresh stats via API
+  $.get('/api/dashboard/stats/', function(data) {
+    // Stats are already rendered server-side; this demo just shows AJAX works
+    console.log('Stats from API:', data);
+  });
+</script>
+{% endblock %}

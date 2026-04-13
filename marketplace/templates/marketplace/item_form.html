@@ -1,0 +1,368 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}{{ action }} Listing — Kiraya{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .form-section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--clay-dark);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .img-preview-wrap {
+    width: 100%;
+    min-height: 180px;
+    background: var(--parchment);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+    border: 2px dashed var(--border);
+    cursor: pointer;
+    transition: border-color 0.2s;
+    padding: 1rem;
+  }
+  .img-preview-wrap:hover { border-color: var(--clay); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.9rem;
+    width: 100%;
+  }
+  .gallery-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .gallery-thumb {
+    aspect-ratio: 4/3;
+    background: var(--parchment);
+  }
+  .gallery-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .gallery-meta { padding: 0.7rem; }
+  .gallery-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .gallery-cover {
+    font-size: 0.76rem;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .gallery-remove {
+    border: none;
+    background: transparent;
+    color: var(--terracotta);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .gallery-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    color: var(--clay-dark);
+    background: var(--sand);
+    border-radius: 999px;
+    padding: 0.2rem 0.45rem;
+    margin-bottom: 0.45rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-content">
+<div class="container">
+  <div class="form-card">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <a href="{% if item %}{% url 'item_detail' item.pk %}{% else %}{% url 'dashboard' %}{% endif %}"
+         style="color:var(--muted); text-decoration:none; font-size:1.2rem;">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <div class="section-label mb-0">Marketplace</div>
+        <h1 class="section-title mb-0" style="font-size:1.6rem;">{{ action }} Listing</h1>
+      </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" id="itemForm" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger alert-kiraya mb-3" role="alert">
+          {{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <div class="form-section-title">Basic Information</div>
+      <div class="mb-3">
+        <label class="form-label">Title *</label>
+        {{ form.title }}
+        {% if form.title.errors %}
+          <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Listing Type *</label>
+          {{ form.listing_type }}
+          {% if form.listing_type.errors %}
+            <div class="text-danger small mt-1">{{ form.listing_type.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Category</label>
+          {{ form.category }}
+          {% if form.category.errors %}
+            <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Condition *</label>
+          {{ form.condition }}
+          {% if form.condition.errors %}
+            <div class="text-danger small mt-1">{{ form.condition.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Price (₹) *</label>
+          {{ form.price }}
+          <div class="form-text" style="font-size:0.78rem; color:var(--muted);">
+            Set 0 if it's free.
+          </div>
+          {% if form.price.errors %}
+            <div class="text-danger small mt-1">{{ form.price.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Location / Hostel Block</label>
+          {{ form.location }}
+          {% if form.location.errors %}
+            <div class="text-danger small mt-1">{{ form.location.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Description *</label>
+        {{ form.description }}
+        {% if form.description.errors %}
+          <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-section-title mt-4">Photos</div>
+      <div class="mb-3">
+        <label class="form-label">Product Images *</label>
+        <div class="img-preview-wrap mb-2" id="imgPreviewWrap" onclick="document.getElementById('id_images').click()">
+          <div id="imgPlaceholder" style="text-align:center; {% if existing_images %}display:none;{% endif %}">
+            <div>📷</div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:0.5rem;">Click to upload up to 6 photos</div>
+          </div>
+          <div class="gallery-grid" id="galleryGrid">
+            {% for gallery_image in existing_images %}
+            <div class="gallery-card" data-kind="existing" data-image-id="{{ gallery_image.id }}" data-removed="false">
+              <div class="gallery-thumb">
+                <img src="{{ gallery_image.image.url }}" alt="Listing image {{ forloop.counter }}">
+              </div>
+              <div class="gallery-meta">
+                <div class="gallery-chip">
+                  {% if gallery_image.is_primary %}Current cover{% else %}Existing image{% endif %}
+                </div>
+                <div class="gallery-actions">
+                  <label class="gallery-cover">
+                    <input type="radio" name="cover_choice" {% if gallery_image.is_primary %}checked{% endif %}>
+                    Cover
+                  </label>
+                  <button type="button" class="gallery-remove">Remove</button>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="d-none">{{ form.image }}</div>
+        <div class="mb-2">{{ form.images }}</div>
+        {{ form.cover_image_index }}
+        {{ form.remove_image_ids }}
+        <div style="font-size:0.78rem; color:var(--muted);">Upload JPG, PNG, WEBP, or GIF images. Pick one as the cover image.</div>
+        {% if form.images.errors %}
+          <div class="text-danger small mt-1">{{ form.images.errors.0 }}</div>
+        {% endif %}
+        {% if form.image.errors %}
+          <div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      {% if action == 'Edit' %}
+      <div class="mb-3">
+        <label class="form-label">Status</label>
+        {{ form.status }}
+        {% if form.status.errors %}
+          <div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn-primary-kiraya btn flex-grow-1">
+          <i class="bi bi-check-lg me-2"></i>{{ action }} Listing
+        </button>
+        <a href="{% if item %}{% url 'item_detail' item.pk %}{% else %}{% url 'dashboard' %}{% endif %}"
+           class="btn-soft btn px-4">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const imageInput = document.getElementById('id_images');
+  const galleryGrid = document.getElementById('galleryGrid');
+  const placeholder = document.getElementById('imgPlaceholder');
+  const removeIdsInput = document.getElementById('id_remove_image_ids');
+  const coverIndexInput = document.getElementById('id_cover_image_index');
+  let pendingFiles = [];
+
+  function visibleCards() {
+    return Array.from(galleryGrid.querySelectorAll('.gallery-card')).filter((card) => card.dataset.removed !== 'true');
+  }
+
+  function updatePlaceholder() {
+    placeholder.style.display = visibleCards().length ? 'none' : 'block';
+  }
+
+  function syncRemoveIds() {
+    const removedIds = Array.from(galleryGrid.querySelectorAll('.gallery-card[data-kind="existing"][data-removed="true"]'))
+      .map((card) => card.dataset.imageId);
+    removeIdsInput.value = removedIds.join(',');
+  }
+
+  function syncCoverIndex() {
+    const cards = visibleCards();
+    let selectedIndex = cards.findIndex((card) => {
+      const radio = card.querySelector('input[type="radio"]');
+      return radio && radio.checked;
+    });
+
+    if (cards.length && selectedIndex === -1) {
+      const firstRadio = cards[0].querySelector('input[type="radio"]');
+      if (firstRadio) {
+        firstRadio.checked = true;
+      }
+      selectedIndex = 0;
+    }
+
+    coverIndexInput.value = selectedIndex >= 0 ? selectedIndex : '';
+    updatePlaceholder();
+  }
+
+  function rebuildFileList() {
+    const dataTransfer = new DataTransfer();
+    pendingFiles.forEach((file) => dataTransfer.items.add(file));
+    imageInput.files = dataTransfer.files;
+  }
+
+  function bindCard(card) {
+    const radio = card.querySelector('input[type="radio"]');
+    const removeButton = card.querySelector('.gallery-remove');
+
+    if (radio) {
+      radio.addEventListener('change', syncCoverIndex);
+    }
+
+    if (removeButton) {
+      removeButton.addEventListener('click', function(event) {
+        event.stopPropagation();
+        if (card.dataset.kind === 'existing') {
+          card.dataset.removed = 'true';
+          card.style.display = 'none';
+          syncRemoveIds();
+        } else {
+          const removeIndex = Number(card.dataset.fileIndex);
+          pendingFiles = pendingFiles.filter((_, index) => index !== removeIndex);
+          renderNewCards();
+        }
+        syncCoverIndex();
+      });
+    }
+  }
+
+  function renderNewCards() {
+    Array.from(galleryGrid.querySelectorAll('.gallery-card[data-kind="new"]')).forEach((card) => card.remove());
+    pendingFiles.forEach((file, index) => {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const card = document.createElement('div');
+        card.className = 'gallery-card';
+        card.dataset.kind = 'new';
+        card.dataset.fileIndex = String(index);
+        card.dataset.removed = 'false';
+        card.innerHTML = `
+          <div class="gallery-thumb">
+            <img src="${event.target.result}" alt="New image ${index + 1}">
+          </div>
+          <div class="gallery-meta">
+            <div class="gallery-chip">New image ${index + 1}</div>
+            <div class="gallery-actions">
+              <label class="gallery-cover">
+                <input type="radio" name="cover_choice">
+                Cover
+              </label>
+              <button type="button" class="gallery-remove">Remove</button>
+            </div>
+          </div>
+        `;
+        galleryGrid.appendChild(card);
+        bindCard(card);
+        syncCoverIndex();
+      };
+      reader.readAsDataURL(file);
+    });
+    rebuildFileList();
+    syncCoverIndex();
+  }
+
+  Array.from(galleryGrid.querySelectorAll('.gallery-card')).forEach(bindCard);
+
+  imageInput.addEventListener('change', function() {
+    const selectedFiles = Array.from(this.files || []);
+    const remainingSlots = Math.max(6 - visibleCards().length, 0);
+    pendingFiles = pendingFiles.concat(selectedFiles.slice(0, remainingSlots));
+    renderNewCards();
+  });
+
+  // Price = 0 when free
+  document.getElementById('id_listing_type').addEventListener('change', function() {
+    if (this.value === 'free') {
+      document.getElementById('id_price').value = '0';
+    }
+  });
+
+  syncCoverIndex();
+  updatePlaceholder();
+</script>
+{% endblock %}

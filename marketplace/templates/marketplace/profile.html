@@ -1,0 +1,85 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}My Profile — Kiraya{% endblock %}
+
+{% block content %}
+<div class="page-content">
+<div class="container" style="max-width:620px;">
+  <div style="background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:2rem; box-shadow:var(--shadow);">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <a href="{% url 'dashboard' %}" style="color:var(--muted); text-decoration:none; font-size:1.2rem;">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <div class="section-label mb-0">Account</div>
+        <h1 class="section-title mb-0" style="font-size:1.6rem;">Edit Profile</h1>
+      </div>
+    </div>
+
+    <!-- Avatar preview -->
+    <div class="text-center mb-4">
+      {% if profile.avatar %}
+        <img src="{{ profile.avatar.url }}" alt="Avatar"
+             style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--border);">
+      {% else %}
+        <div style="width:80px;height:80px;border-radius:50%;background:var(--clay);color:white;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;margin:0 auto;border:3px solid var(--border);">
+          {{ user.first_name|first|upper|default:user.username|first|upper }}
+        </div>
+      {% endif %}
+      <div style="font-size:0.8rem; color:var(--muted); margin-top:0.5rem;">
+        @{{ user.username }}
+      </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label">First Name</label>
+          {{ form.first_name }}
+        </div>
+        <div class="col-6">
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        {{ form.email }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Phone</label>
+        {{ form.phone }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Hostel / Block</label>
+        {{ form.hostel }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Bio</label>
+        {{ form.bio }}
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Profile Photo</label>
+        {{ form.avatar }}
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn-primary-kiraya btn flex-grow-1">Save Changes</button>
+        <a href="{% url 'dashboard' %}" class="btn-soft btn px-4">Cancel</a>
+      </div>
+    </form>
+
+    <!-- Password Change Section -->
+    <hr style="margin:2rem 0; border-color:var(--border);">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h3 style="font-size:1.1rem; margin-bottom:0.25rem; color:var(--text);">Password & Security</h3>
+        <p style="font-size:0.875rem; color:var(--muted); margin:0;">Change your password or update security settings</p>
+      </div>
+      <a href="{% url 'password_change' %}" class="btn-outline-kiraya btn">Change Password</a>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

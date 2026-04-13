@@ -1,0 +1,145 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>{% block title %}Kiraya - Campus Marketplace{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+  <style>
+    :root {
+      --sand: #F5F0E8;
+      --cream: #FAF7F2;
+      --clay: #C8A882;
+      --clay-dark: #A07850;
+      --terracotta: #C05A3A;
+      --brick: #8B3A22;
+      --slate-blue: #5E7A9A;
+      --sky: #D4E4F0;
+      --moss: #5A7A60;
+      --parchment: #EDE4D3;
+      --ink: #2C2416;
+      --muted: #7A6E62;
+      --white: #FFFFFF;
+      --border: #E2D8CC;
+      --radius: 14px;
+      --shadow: 0 2px 20px rgba(44,36,22,0.08);
+      --shadow-lg: 0 8px 40px rgba(44,36,22,0.12);
+      --ff-display: 'Playfair Display', Georgia, serif;
+      --ff-body: 'DM Sans', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: var(--ff-body); background: var(--cream); color: var(--ink); font-size: 15px; line-height: 1.65; }
+    .navbar-kiraya { background: var(--white); border-bottom: 1px solid var(--border); padding: 0.75rem 0; box-shadow: 0 1px 12px rgba(44,36,22,0.06); position: sticky; top: 0; z-index: 1000; }
+    .navbar-brand-kiraya { font-family: var(--ff-display); font-size: 1.6rem; font-weight: 700; color: var(--brick) !important; text-decoration: none; letter-spacing: -0.5px; }
+    .navbar-brand-kiraya span { color: var(--clay); }
+    .nav-link-kiraya { color: var(--muted) !important; font-weight: 500; font-size: 0.9rem; padding: 0.4rem 0.85rem !important; border-radius: 8px; transition: all 0.2s; }
+    .nav-link-kiraya:hover, .nav-link-kiraya.active { color: var(--brick) !important; background: var(--parchment); }
+    .btn-nav-post { background: var(--terracotta); color: white !important; font-weight: 600; font-size: 0.85rem; padding: 0.42rem 1.1rem !important; border-radius: 8px; transition: all 0.2s; }
+    .btn-nav-post:hover { background: var(--brick); transform: translateY(-1px); }
+    .nav-search-wrap { position: relative; }
+    .nav-search-input { border: 1.5px solid var(--border); border-radius: 30px; padding: 0.38rem 1rem 0.38rem 2.4rem; font-size: 0.875rem; background: var(--sand); color: var(--ink); width: 220px; transition: all 0.2s; }
+    .nav-search-input:focus { outline: none; border-color: var(--clay); width: 280px; background: var(--white); }
+    .nav-search-icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.9rem; }
+    .search-dropdown { position: absolute; top: calc(100% + 8px); left: 0; width: 340px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); display: none; z-index: 2000; }
+    .search-dropdown.show { display: block; }
+    .search-result-item { padding: 0.65rem 1rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.15s; }
+    .search-result-item:hover { background: var(--sand); }
+    .card-kiraya { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); transition: transform 0.22s, box-shadow 0.22s; overflow: hidden; }
+    .card-kiraya:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .card-img-wrap { aspect-ratio: 4/3; background: var(--parchment); overflow: hidden; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+    .card-kiraya:hover .card-img-wrap img { transform: scale(1.04); }
+    .card-img-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: linear-gradient(135deg, var(--parchment), var(--sand)); }
+    .card-body-kiraya { padding: 1rem 1.1rem 1.1rem; }
+    .card-title-kiraya { font-weight: 600; font-size: 0.95rem; color: var(--ink); margin-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-price { font-family: var(--ff-display); font-size: 1.15rem; font-weight: 700; color: var(--brick); }
+    .badge-type { font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge-sell { background: #FEF0E8; color: var(--terracotta); }
+    .badge-rent { background: var(--sky); color: var(--slate-blue); }
+    .badge-free { background: #EBF5EC; color: var(--moss); }
+    .badge-sold { background: var(--parchment); color: var(--muted); }
+    .btn-primary-kiraya { background: var(--terracotta); color: white; border: none; border-radius: 10px; font-weight: 600; padding: 0.55rem 1.4rem; transition: all 0.2s; }
+    .btn-primary-kiraya:hover { background: var(--brick); color: white; transform: translateY(-1px); }
+    .btn-outline-kiraya { background: transparent; color: var(--terracotta); border: 1.5px solid var(--terracotta); border-radius: 10px; font-weight: 600; padding: 0.55rem 1.4rem; transition: all 0.2s; }
+    .btn-outline-kiraya:hover { background: var(--terracotta); color: white; }
+    .btn-clay { background: var(--clay); color: white; border: none; border-radius: 10px; font-weight: 600; padding: 0.55rem 1.4rem; transition: all 0.2s; }
+    .btn-clay:hover { background: var(--clay-dark); color: white; }
+    .btn-soft { background: var(--parchment); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; font-weight: 500; padding: 0.5rem 1.2rem; transition: all 0.2s; }
+    .btn-soft:hover { background: var(--sand); }
+    .section-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--clay-dark); }
+    .section-title { font-family: var(--ff-display); font-size: 2rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .form-control, .form-select { border: 1.5px solid var(--border); border-radius: 10px; background: var(--white); color: var(--ink); font-size: 0.9rem; padding: 0.6rem 0.9rem; transition: border-color 0.2s, box-shadow 0.2s; }
+    .form-control:focus, .form-select:focus { border-color: var(--clay); box-shadow: 0 0 0 3px rgba(200,168,130,0.2); background: var(--white); }
+    .form-label { font-weight: 600; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
+    .page-content { min-height: calc(100vh - 140px); padding: 2rem 0 4rem; }
+    .footer-kiraya { background: var(--ink); color: rgba(255,255,255,0.6); padding: 2rem 0; font-size: 0.85rem; }
+    .footer-kiraya a { color: var(--clay); text-decoration: none; }
+    .footer-brand { font-family: var(--ff-display); font-size: 1.3rem; color: var(--white); }
+    .toast-kiraya { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; background: var(--ink); color: white; border-radius: var(--radius); padding: 0.8rem 1.2rem; font-size: 0.875rem; font-weight: 500; box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(20px); transition: all 0.3s; display: flex; align-items: center; gap: 0.6rem; }
+    .toast-kiraya.show { opacity: 1; transform: translateY(0); }
+    .toast-kiraya.success { background: var(--moss); }
+    .toast-kiraya.error { background: var(--brick); }
+    .alert-kiraya { border-radius: var(--radius); border: none; font-size: 0.9rem; font-weight: 500; }
+    .text-clay { color: var(--clay-dark); }
+    .text-brick { color: var(--brick); }
+    .text-muted-kiraya { color: var(--muted); }
+    .bg-sand { background: var(--sand); }
+    .bg-cream { background: var(--cream); }
+    .divider-clay { border-color: var(--border); }
+    .btn-wishlist { width: 34px; height: 34px; border-radius: 50%; background: var(--white); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; position: absolute; top: 10px; right: 10px; font-size: 1rem; color: var(--muted); z-index: 2; }
+    .btn-wishlist:hover, .btn-wishlist.active { color: var(--terracotta); border-color: var(--terracotta); }
+    .btn-wishlist.active { background: #FEF0E8; }
+    @media (max-width: 768px) { .nav-search-input { width: 140px; } .nav-search-input:focus { width: 180px; } .section-title { font-size: 1.5rem; } }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav class="navbar-kiraya">
+  <div class="container d-flex align-items-center gap-3 flex-wrap">
+    <a href="{% url 'home' %}" class="navbar-brand-kiraya me-2">kir<span>aya</span></a>
+    <div class="nav-search-wrap flex-grow-1" style="max-width:320px;">
+      <i class="bi bi-search nav-search-icon"></i>
+      <input type="text" class="nav-search-input" id="navSearch" placeholder="Search listings..." autocomplete="off">
+      <div class="search-dropdown" id="searchDropdown"></div>
+    </div>
+    <div class="d-flex align-items-center gap-1 ms-auto flex-wrap">
+      <a href="{% url 'item_list' %}" class="nav-link-kiraya">Browse</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="nav-link-kiraya">Dashboard</a>
+        <a href="{% url 'profile' %}" class="nav-link-kiraya"><i class="bi bi-person-circle me-1"></i>{{ user.first_name|default:user.username }}</a>
+        <form method="POST" action="{% url 'logout' %}" class="d-inline m-0 p-0">{% csrf_token %}<button type="submit" class="nav-link-kiraya btn btn-link p-0 m-0 align-baseline" style="text-decoration:none; color:inherit;">Logout</button></form>
+        <a href="{% url 'item_create' %}" class="btn-nav-post nav-link-kiraya"><i class="bi bi-plus-lg me-1"></i>Post Listing</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="nav-link-kiraya">Login</a>
+        <a href="{% url 'register' %}" class="btn-nav-post nav-link-kiraya">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+{% if messages %}<div class="container mt-3">{% for message in messages %}<div class="alert alert-kiraya alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="footer-kiraya mt-5"><div class="container"><div class="row align-items-center"><div class="col-md-6 mb-2 mb-md-0"><div class="footer-brand mb-1">kiraya</div><div>Your campus marketplace - buy, sell, rent with trust.</div></div><div class="col-md-6 text-md-end"><a href="{% url 'item_list' %}" class="me-3">Browse</a><a href="{% url 'register' %}" class="me-3">Register</a><a href="/api/items/" class="me-3">API</a></div></div></div></footer>
+<div class="toast-kiraya" id="toastMsg"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function showToast(msg, type='') { const t = document.getElementById('toastMsg'); t.textContent = msg; t.className = 'toast-kiraya show ' + type; setTimeout(() => t.className = 'toast-kiraya', 2800); }
+  function getCsrfToken() { return document.querySelector('meta[name="csrf-token"]')?.content || ''; }
+  $(document).on('click', '.btn-wishlist', function(e) { e.preventDefault(); const btn = $(this); const itemId = btn.data('item-id'); $.ajax({ url: `/ajax/wishlist/${itemId}/`, method: 'POST', headers: { 'X-CSRFToken': getCsrfToken() }, success(res) { const added = res.status === 'added'; btn.toggleClass('active', added); btn.find('i').toggleClass('bi-heart bi-heart-fill'); showToast(added ? 'Added to wishlist' : 'Removed from wishlist', added ? 'success' : ''); }, error(xhr) { const message = xhr.status === 401 || xhr.status === 403 ? 'Please log in first' : 'Could not update wishlist'; showToast(message, 'error'); } }); });
+  let searchTimeout;
+  $('#navSearch').on('input', function() { clearTimeout(searchTimeout); const q = $(this).val().trim(); if (q.length < 2) { $('#searchDropdown').removeClass('show').html(''); return; } searchTimeout = setTimeout(() => { $.get('/ajax/search/', { q }, function(data) { if (!data.results.length) { $('#searchDropdown').removeClass('show'); return; } const html = data.results.map(r => `<div class="search-result-item" onclick="location.href='/item/${r.id}/'"><span class="fw-500">${r.title}</span><span class="text-brick fw-600">₹${r.price}</span></div>`).join(''); $('#searchDropdown').html(html).addClass('show'); }); }, 300); });
+  $('#navSearch').on('keydown', function(e) { if (e.key === 'Enter') { window.location.href = `/browse/?q=${encodeURIComponent($(this).val())}`; } });
+  $(document).on('click', function(e) { if (!$(e.target).closest('.nav-search-wrap').length) { $('#searchDropdown').removeClass('show'); } });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

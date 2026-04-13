@@ -1,0 +1,89 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}{{ seller.get_full_name|default:seller.username }} — Kiraya{% endblock %}
+
+{% block content %}
+<div class="page-content">
+<div class="container">
+  <div class="row g-4">
+
+    <!-- Profile Card -->
+    <div class="col-md-4 col-lg-3">
+      <div style="background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:2rem; text-align:center; box-shadow:var(--shadow);">
+        {% if profile.avatar %}
+          <img src="{{ profile.avatar.url }}" alt="Avatar"
+               style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin-bottom:1rem;">
+        {% else %}
+          <div style="width:90px;height:90px;border-radius:50%;background:var(--clay);color:white;display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:700;margin:0 auto 1rem;">
+            {{ seller.first_name|first|upper|default:seller.username|first|upper }}
+          </div>
+        {% endif %}
+
+        <h2 style="font-family:var(--ff-display); font-size:1.3rem; margin-bottom:0.25rem;">
+          {{ seller.get_full_name|default:seller.username }}
+        </h2>
+        <div style="color:var(--muted); font-size:0.85rem; margin-bottom:1rem;">@{{ seller.username }}</div>
+
+        {% if profile.hostel %}
+        <div style="font-size:0.85rem; color:var(--ink); margin-bottom:0.4rem;">
+          <i class="bi bi-building me-1" style="color:var(--clay-dark);"></i>{{ profile.hostel }}
+        </div>
+        {% endif %}
+        {% if profile.bio %}
+        <p style="font-size:0.85rem; color:var(--muted); margin-top:0.75rem;">{{ profile.bio }}</p>
+        {% endif %}
+
+        <div style="border-top:1px solid var(--border); margin-top:1rem; padding-top:1rem;">
+          <div style="font-size:0.78rem; color:var(--muted);">Member since</div>
+          <div style="font-weight:600; font-size:0.875rem;">{{ seller.date_joined|date:"M Y" }}</div>
+        </div>
+
+        <div style="margin-top:0.75rem;">
+          <div style="font-size:0.78rem; color:var(--muted);">Active listings</div>
+          <div style="font-family:var(--ff-display); font-size:1.5rem; font-weight:700; color:var(--brick);">{{ items.count }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Listings -->
+    <div class="col-md-8 col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="section-title mb-0" style="font-size:1.4rem;">
+          Listings by {{ seller.first_name|default:seller.username }}
+        </h2>
+      </div>
+      {% if items %}
+      <div class="row g-3">
+        {% for item in items %}
+        <div class="col-6 col-md-4">
+          <div class="card-kiraya" style="position:relative;">
+            <a href="{% url 'item_detail' item.pk %}" class="text-decoration-none">
+              <div class="card-img-wrap">
+                {% if item.display_image %}<img src="{{ item.display_image.url }}" alt="">
+                {% else %}<div class="card-img-placeholder">{{ item.category.icon|default:"📦" }}</div>{% endif %}
+              </div>
+              <div class="card-body-kiraya">
+                <div class="card-title-kiraya">{{ item.title }}</div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <span class="card-price" style="font-size:1rem;">
+                    {% if item.listing_type == 'free' %}Free{% else %}₹{{ item.price }}{% endif %}
+                  </span>
+                  <span class="badge-type badge-{{ item.listing_type }}">{{ item.get_listing_type_display }}</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-5" style="color:var(--muted);">
+        <div style="font-size:3rem;">📭</div>
+        <p>No active listings from this seller.</p>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+</div>
+{% endblock %}

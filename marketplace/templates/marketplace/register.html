@@ -1,0 +1,166 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}Register — Kiraya{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrap {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, var(--parchment) 0%, var(--cream) 100%);
+  }
+  .auth-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 500px;
+    margin: 2rem auto;
+  }
+  .auth-brand {
+    font-family: var(--ff-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--brick);
+    text-align: center;
+    margin-bottom: 0.25rem;
+  }
+  .auth-brand span { color: var(--clay); }
+  .step-indicator {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .step-dot.active { background: var(--clay); width: 24px; border-radius: 4px; }
+  .password-strength {
+    height: 4px;
+    border-radius: 2px;
+    margin-top: 0.35rem;
+    transition: all 0.3s;
+    background: var(--border);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="container">
+    <div class="auth-card">
+      <div class="auth-brand">kir<span>aya</span></div>
+      <p style="text-align:center; color:var(--muted); font-size:0.9rem; margin-bottom:2rem;">
+        Create your campus marketplace account
+      </p>
+
+      <form method="POST" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger alert-kiraya mb-3" role="alert">
+            {{ form.non_field_errors.0 }}
+          </div>
+        {% endif %}
+
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label">First Name *</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}
+              <div class="text-danger small">{{ form.first_name.errors.0 }}</div>
+            {% endif %}
+          </div>
+          <div class="col-6">
+            <label class="form-label">Last Name *</label>
+            {{ form.last_name }}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Username *</label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            <div class="text-danger small">{{ form.username.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email *</label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <div class="text-danger small">{{ form.email.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Password *</label>
+          {{ form.password1 }}
+          <div class="password-strength" id="pwStrength"></div>
+          <div class="form-text" style="font-size:0.78rem; color:var(--muted);">
+            {{ form.password1.help_text }}
+          </div>
+          {% if form.password1.errors %}
+            <div class="text-danger small">{{ form.password1.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Confirm Password *</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}
+            <div class="text-danger small">{{ form.password2.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="accept_terms" id="acceptTerms" required>
+            <label class="form-check-label" for="acceptTerms" style="font-size:0.875rem;">
+              I accept the <a href="#" style="color:var(--clay-dark);">Terms of Service</a> and <a href="#" style="color:var(--clay-dark);">Privacy Policy</a>
+            </label>
+          </div>
+          {% if form.accept_terms.errors %}
+            <div class="text-danger small">{{ form.accept_terms.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn-primary-kiraya btn w-100">Create Account</button>
+      </form>
+
+      <div class="text-center mt-3" style="font-size:0.875rem; color:var(--muted);">
+        Already have an account?
+        <a href="{% url 'login' %}" style="color:var(--clay-dark); font-weight:600; text-decoration:none;">
+          Sign in →
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const passwordInput = document.getElementById('id_password1');
+  if (passwordInput) {
+    passwordInput.addEventListener('input', function() {
+      const val = this.value;
+      const bar = document.getElementById('pwStrength');
+      let strength = 0;
+      if (val.length >= 8) strength++;
+      if (/[a-z]/.test(val) && /[A-Z]/.test(val)) strength++;
+      if (/[0-9]/.test(val)) strength++;
+      if (/[^A-Za-z0-9]/.test(val)) strength++;
+      const colors = ['', '#e74c3c', '#e67e22', '#f1c40f', 'var(--moss)'];
+      const widths = ['0%', '25%', '50%', '75%', '100%'];
+      bar.style.background = colors[strength];
+      bar.style.width = widths[strength];
+    });
+  }
+</script>
+{% endblock %}
